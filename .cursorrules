@@ -1,0 +1,9 @@
+# Cursor Rules for AI Coding Agent
+
+Always read and adhere strictly to the rules and guidelines in the following root files before planning, coding, or refactoring:
+
+1. **[SKILL.md](SKILL.md) (Cognitive Engine)**: Dictates reasoning steps, state lifecycles (including Empty state), async operations, and validation procedures. You must output the pre-coding planning block and post-coding verification proof.
+2. **[DESIGN.md](DESIGN.md) (Visual Constraints)**: Dictates visual rules, spacing, typographic scales, semantic token systems (light/dark modes), layout templates, and interactive component specs.
+
+Ensure that all generated frontend elements adhere to these guidelines to guarantee high accessibility, performance, and aesthetic quality.
+

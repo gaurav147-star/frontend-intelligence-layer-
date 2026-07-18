@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.nuxt/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Agent workspaces & local configs
+.gemini/
+.planning/
+.agents/
+.cursor/rules/
+.claudemd
+.instructions.md
+walkthrough.md
+task.md
+implementation_plan.md
+ultimate_repository_audit.md
+repository_audit_report.md
+temp/
+scratch/
+tmp/
