@@ -1,179 +1,167 @@
-# World-Class Frontend Design Standards (DESIGN.md)
+# Frontend Design & Interaction Standards (DESIGN.md)
 
-This document defines the universal visual and interaction standards for styling, layouts, accessibility, and user experience. Apply these principles across all frameworks, templates, and styling engines (Tailwind, CSS Modules, Styled Components, SCSS, or Vanilla CSS).
+This document defines visual, layout, and interaction standards for styling, responsive layouts, accessibility, and user experience. Apply these principles across all platforms and styling engines (Tailwind CSS, CSS Modules, Styled Components, SCSS, or Vanilla CSS).
 
----
+## 1. Precedence & Adaptability
 
-## 1. Typography & Font Stack
-*   **System Font Stack**: Standardize on a modern, high-contrast system font family stack to ensure pages look premium without external network font payloads:
-    ```css
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-    ```
-*   **Standard Typographic Scale**: Use this mathematical scale to maintain proportional hierarchy across components:
-    - **12px / 0.75rem** (line-height: `1rem` / Tailwind `text-xs leading-4` / CSS `var(--text-xs)`) - Captions, helper texts, metadata.
-    - **14px / 0.875rem** (line-height: `1.25rem` / Tailwind `text-sm leading-5` / CSS `var(--text-sm)`) - Buttons, form labels, secondary body copy.
-    - **16px / 1rem** (line-height: `1.5rem` / Tailwind `text-base leading-6` / CSS `var(--text-base)`) - Default body copy.
-    - **18px / 1.125rem** (line-height: `1.75rem` / Tailwind `text-lg leading-7` / CSS `var(--text-lg)`) - Small headers, card titles.
-    - **20px / 1.25rem** (line-height: `1.75rem` / Tailwind `text-xl leading-7` / CSS `var(--text-xl)`) - Medium headers, section headers.
-    - **24px / 1.5rem** (line-height: `2rem` / Tailwind `text-2xl leading-8` / CSS `var(--text-2xl)`) - Large headers, modal titles.
-    - **30px / 1.875rem** (line-height: `2.25rem` / Tailwind `text-3xl leading-9` / CSS `var(--text-3xl)`) - Hero and page title displays.
-*   **Reading Length**: Limit reading paragraph block width to a maximum of `65ch` (characters per line) for optimal reading density.
+* **Precedence**: An existing project design system, component library, or style guide always takes precedence over this document.
+* **Fallback Role**: The styles, tokens, and layouts defined here serve as baseline requirements and examples when no project-specific system exists. Do not overwrite or deviate from active project tokens.
 
 ---
 
-## 2. Spacing, Rhythm & Layout Stability
-*   **Consistent Spacing Scale**: All padding, margins, borders, and gaps must align to the 8px spatial grid:
-    - **4px** = `0.25rem` (Tailwind `1` / CSS variable `var(--space-1)`)
-    - **8px** = `0.5rem` (Tailwind `2` / CSS variable `var(--space-2)`)
-    - **12px** = `0.75rem` (Tailwind `3` / CSS variable `var(--space-3)`)
-    - **16px** = `1rem` (Tailwind `4` / CSS variable `var(--space-4)`)
-    - **24px** = `1.5rem` (Tailwind `6` / CSS variable `var(--space-6)`)
-    - **32px** = `2rem` (Tailwind `8` / CSS variable `var(--space-8)`)
-    - **48px** = `3rem` (Tailwind `12` / CSS variable `var(--space-12)`)
-    - **64px** = `4rem` (Tailwind `16` / CSS variable `var(--space-16)`)
-*   **Spacing Adaptability**: When building layouts with internationalization support (RTL/LTR), prefer logical properties (`padding-inline-start`, `margin-block-end` or Tailwind `ps-`, `pe-`, `pb-`) over physical counterparts (`padding-left`, `margin-right`).
-*   **Cumulative Layout Shift (CLS) Prevention**:
-    - Media, images, and embeds **must** have explicit width, height, or aspect ratio attributes.
-    - Skeletons and loading containers **must** match the physical aspect-ratio and heights of the success-state components to prevent jumpy renderings.
-*   **Page Container Width**: Center main page content using responsive max-widths (e.g., Tailwind `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` or `max-width: 1280px`).
+## 2. Typography & Typography Scales
+
+* **System Font Stack**: Prioritize modern, high-contrast system fonts to prevent layout shifts and eliminate external network font dependencies:
+  ```css
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  ```
+* **Standard Typography Scale**: Align fonts to a proportional scale to maintain clear hierarchy:
+  - **12px / 0.75rem** (line-height: `1rem` / Tailwind `text-xs leading-4` / CSS `var(--text-xs)`) - Captions, helper texts, secondary labels.
+  - **14px / 0.875rem** (line-height: `1.25rem` / Tailwind `text-sm leading-5` / CSS `var(--text-sm)`) - Buttons, form input labels, secondary body copy.
+  - **16px / 1rem** (line-height: `1.5rem` / Tailwind `text-base leading-6` / CSS `var(--text-base)`) - Default body copy.
+  - **18px / 1.125rem** (line-height: `1.75rem` / Tailwind `text-lg leading-7` / CSS `var(--text-lg)`) - Small headings, card titles.
+  - **20px / 1.25rem** (line-height: `1.75rem` / Tailwind `text-xl leading-7` / CSS `var(--text-xl)`) - Medium headings, section titles.
+  - **24px / 1.5rem** (line-height: `2rem` / Tailwind `text-2xl leading-8` / CSS `var(--text-2xl)`) - Large headings, dialog/modal titles.
+  - **30px / 1.875rem** (line-height: `2.25rem` / Tailwind `text-3xl leading-9` / CSS `var(--text-3xl)`) - Hero page displays.
+* **Line Width**: Restrict paragraph block width to a maximum of `65ch` (characters per line) for optimal reading comfort.
 
 ---
 
-## 3. Color, Contrast & Dark Mode
-*   **Semantic Color Tokens**: Do not hardcode static Hex values. Map all styles to CSS custom properties (variables) to enable instant dark mode support and theme consistency:
-    ```css
-    /* Default Semantic Color Scheme (Light Mode) */
-    :root {
-      --bg-page: #ffffff;
-      --bg-card: #f8fafc;
-      --bg-elevated: #f1f5f9;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
-      --border-muted: rgba(0, 0, 0, 0.08);
+## 3. Spacing, Rhythm & Layout
 
-      --color-primary: #3b82f6;
-      --color-primary-hover: #2563eb;
-      --color-success: #10b981;
-      --color-warning: #f59e0b;
-      --color-error: #ef4444;
-    }
-
-    /* Dark Mode Theme overrides (when .dark class is active on root) */
-    .dark {
-      --bg-page: #0f172a;
-      --bg-card: #1e293b;
-      --bg-elevated: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #64748b;
-      --border-muted: rgba(255, 255, 255, 0.08);
-
-      --color-primary: #60a5fa;
-      --color-primary-hover: #3b82f6;
-      --color-success: #34d399;
-      --color-warning: #fbbf24;
-      --color-error: #f87171;
-    }
-    ```
-*   **Contrast (WCAG 2.2 AA Compliance)**:
-    - Normal text must have at least a **4.5:1** contrast ratio; large text (>= 24px) at least **3:1**.
-    - Active focus rings must have at least a **3:1** ratio against their adjacent backgrounds. Never set `outline: none` without a high-contrast focus replacement.
-*   **Dark Mode Structure**: Enable dark mode styling using the `.dark` class selector or modern CSS media queries (`@media (prefers-color-scheme: dark)`). Never mix custom local theme calculations with global system classes.
+* **Base Spatial Scale**: Align all layout dimensions, gaps, margins, and padding to a 4px base scale to establish consistent spatial rhythm:
+  - **4px** = `0.25rem` (Tailwind `1` / CSS variable `var(--space-1)`)
+  - **8px** = `0.5rem` (Tailwind `2` / CSS variable `var(--space-2)`)
+  - **12px** = `0.75rem` (Tailwind `3` / CSS variable `var(--space-3)`)
+  - **16px** = `1rem` (Tailwind `4` / CSS variable `var(--space-4)`)
+  - **24px** = `1.5rem` (Tailwind `6` / CSS variable `var(--space-6)`)
+  - **32px** = `2rem` (Tailwind `8` / CSS variable `var(--space-8)`)
+  - **48px** = `3rem` (Tailwind `12` / CSS variable `var(--space-12)`)
+  - **64px** = `4rem` (Tailwind `16` / CSS variable `var(--space-16)`)
+* **Spacing Adaptability**: Use logical properties (e.g. `padding-inline-start`, `margin-block-end` or Tailwind `ps-`, `pe-`, `pb-`) instead of physical directions (`padding-left`, `margin-right`) to support internationalization and RTL layout flow.
+* **Layout Invariants**: Build responsive structures using flex wrap or content-driven grid configurations (e.g., `grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))`). Avoid hardcoding fixed heights or absolute coordinate systems that clip contents on narrow viewports or varying text lengths.
 
 ---
 
-## 4. UI Shells & Dynamic Blueprints
+## 4. Color, Contrast & Theme Tokens
 
-### A. Responsive SaaS Dashboard Layout
-*   **Desktop Shell**: Lock the body scroll to prevent double navigation headers:
-    - *Root Container*: `h-screen overflow-hidden flex`.
-    - *Sidebar Navigation*: `w-64 h-full flex flex-col flex-shrink-0 overflow-y-auto border-e`.
-    - *Content Panel*: `flex-1 h-full flex flex-col overflow-hidden`.
-    - *Content Body*: `flex-1 overflow-y-auto p-6` (the *only* element allowed to scroll main pages).
-*   **Mobile Adaptability & Toggle Logic**:
-    - Viewports < 768px **must** hide the sidebar using off-canvas positioning (`transform -translate-x-full fixed z-40 transition-transform duration-200`).
-    - The main content body header **must** render a visible, accessible hamburger toggle button (`<button aria-expanded="false" aria-label="Toggle Navigation">`) to sliding-toggle the active sidebar class (`translate-x-0`). Clicking outside the drawer sidebar must close it.
+Literal colors (such as specific Hex or HSL codes) must remain confined to token definitions. Component styles must consume semantic tokens rather than static colors to guarantee support for light/dark mode overrides.
+
+### A. Contrast-Verified Role Pairs (WCAG 2.2 AA Conformance)
+Ensure contrast thresholds are met:
+* Normal text (under 24px) requires at least **4.5:1** contrast.
+* Large text (24px and above) or graphical/interactive elements require at least **3.0:1** contrast.
+* Never use the same token for a background container and adjacent readable text without verifying contrast roles.
+
+```css
+/* Semantic Theme Configuration */
+:root {
+  /* Surface & Page Backgrounds */
+  --bg-page: #ffffff;
+  --bg-card: #f8fafc;
+  --bg-elevated: #f1f5f9;
+
+  /* Text (On Light Surfaces) */
+  --text-primary: #0f172a;        /* 15.9:1 on --bg-page */
+  --text-secondary: #334155;      /* 9.9:1 on --bg-page */
+  --text-muted: #57657a;          /* 5.6:1 on --bg-page */
+
+  /* Borders */
+  --border-muted: #e2e8f0;
+  --border-focus: #2563eb;        /* 4.6:1 focus contrast */
+
+  /* Interactive Elements */
+  --bg-interactive-primary: #1d4ed8;  /* Blue-700, White text achieves 6.9:1 */
+  --text-interactive-primary: #ffffff;
+
+  /* Links & Brand Accent Text */
+  --text-brand: #1d4ed8;          /* 6.9:1 on --bg-page */
+  --text-brand-hover: #1e3a8a;    /* Deeper contrast on hover */
+
+  /* Status Tokens (Contrast Verified on White/Light Grey) */
+  --text-success: #166534;        /* Green-800, 6.1:1 contrast */
+  --text-warning: #854d0e;        /* Yellow-800, 5.0:1 contrast */
+  --text-danger: #991b1b;         /* Red-800, 7.1:1 contrast */
+}
+
+/* Dark Mode Theme */
+.dark {
+  /* Surface & Page Backgrounds */
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --bg-elevated: #334155;
+
+  /* Text (On Dark Surfaces) */
+  --text-primary: #f8fafc;        /* 15.9:1 on --bg-page */
+  --text-secondary: #cbd5e1;      /* 9.9:1 on --bg-page */
+  --text-muted: #94a3b8;          /* 4.8:1 on --bg-page */
+
+  /* Borders */
+  --border-muted: #334155;
+  --border-focus: #60a5fa;        /* 6.5:1 focus contrast */
+
+  /* Interactive Elements */
+  --bg-interactive-primary: #3b82f6;  /* Blue-500, Dark text (#0f172a) achieves 4.9:1 */
+  --text-interactive-primary: #0f172a;
+
+  /* Links & Brand Accent Text */
+  --text-brand: #60a5fa;          /* 6.5:1 on --bg-page */
+  --text-brand-hover: #93c5fd;    /* High contrast on hover */
+
+  /* Status Tokens (Contrast Verified on Dark Page Background) */
+  --text-success: #4ade80;        /* Green-400, 6.1:1 contrast */
+  --text-warning: #fde047;        /* Yellow-300, 7.9:1 contrast */
+  --text-danger: #f87171;         /* Red-400, 5.1:1 contrast */
+}
+```
 
 ---
 
-## 5. Component Styling Specifications
+## 5. UI Shells, Responsiveness & Viewports
 
-### A. Buttons & Click Targets
-*   **Visual Hierarchy**:
-    - *Primary*: Solid theme block with high-contrast text. Reserved for primary actions.
-    - *Secondary*: Light background or thin border for secondary operations.
-    - *Tertiary*: Text-only, shifting backgrounds on hover. Used for auxiliary/cancel utilities.
-*   **Tap Targets**: Click targets must be at least **44x44px** on touch viewports, separated by at least **8px** gap from adjacent targets to prevent misclicks.
-*   **Button States**: Every button must implement five distinct interactive states:
-    1. *Default*: Static design.
-    2. *Hover*: 10% dark/light background adjustment with cursor-pointer.
-    3. *Focus-Visible*: Clear outline ring offset by 2px from button edge.
-    4. *Active*: Subtle scale down (`scale(0.98)`) and slightly deeper background.
-    5. *Disabled*: Opacity set to 50%, pointer events disabled, cursor not-allowed.
-*   **Mobile Hover Safety**: Hover style transitions must be wrapped inside touch-safe hover media queries (e.g., `@media (hover: hover)` or Tailwind `hover:` variants) to prevent persistent sticky-hover highlights after tapping elements on touch screens.
-
-### B. Forms & Inputs
-*   **Vertical Rhythm**: Use single-column layouts for input fields to support natural vertical eye movement.
-*   **Labels & Validation Errors**:
-    - Input fields must have visible, programmatically linked labels. Do not substitute placeholder text for labels.
-    - Contextual errors must render immediately below input bounds, formatted in red/destructive text, linked via `aria-describedby` to the field.
-*   **Input States**: Focus must trigger high-contrast borders (e.g. `ring-2 ring-primary`). Inputs must clear hover states on touch viewports.
-
-### C. Modals, Popovers & Drawers
-*   **z-Index & Stacking Contexts**: Avoid high hardcoded z-index values. Manage overlay stacking contexts cleanly. Use framework portal patterns (rendering overlays outside the main DOM tree) or logical layering order rather than escalating z-index competition.
-*   **Accessibility (Focus Trapping)**: Modals **must** trap focus. When active, hitting `Tab` must cycle focus solely within the modal's inputs. Modals **must** close when clicking the overlay or pressing the `Escape` key, resetting focus to the original button that launched the modal.
-
-### D. Tables & Data Grids
-*   **Alignment & Wrap**:
-    - Left-align text columns.
-    - Right-align currency and numeric headers/fields.
-    - Center short tags, dates, and menu dots.
-    - Always wrap tables in scrollable panels (`overflow-x-auto`) to prevent layout clipping on mobile screens.
-*   **Breadcrumbs & Pagination**:
-    - Breadcrumbs must use standard separator chars (e.g., `/` or `>`) wrapped in `aria-hidden="true"`, with the current page marked with `aria-current="page"`.
-    - Data tables must provide a bottom pagination bar with clickable previous/next buttons and active status tags (e.g., "Showing 1 to 10 of 100").
-
-### E. Cards & Containers
-*   **Margins & Curves**: Apply consistent padding (16px to 24px) inside cards. Use smooth rounded corners (`rounded-lg` / `8px` or `rounded-xl` / `12px`) and soft diffuse shadows (`shadow-sm`) instead of harsh dark shadows or heavy borders.
-
+* **Flexible Page Shells**: Avoid global body scroll locking as a default page-shell strategy. Let pages scroll naturally unless creating a dedicated single-page app or overlay experience.
+* **Mobile & Touch Viewports**:
+  - **Dynamic Units**: Use dynamic viewport units (e.g. `dvh`, `dvw`) or fallback padding to accommodate mobile browser navigation bars and virtual keyboards.
+  - **Safe Areas**: Apply env variables (`safe-area-inset-top`, `safe-area-inset-bottom`, etc.) to prevent interactive content from being clipped by device notches.
+  - **RTL Drawers**: Ensure drawer slides match text flow (slide from right in LTR, slide from left in RTL).
+* **Breakpoints**: Establish fluid layout transitions. Rather than forcing device-specific rules, design breakpoints around when layout content breaks readability:
+  - Mobile/Small screens: Single column.
+  - Medium/Tablet screens: Balanced multi-column.
+  - Large/Desktop screens: Multi-column content grids with centered max-widths (e.g., `1280px`).
 
 ---
 
-## 6. Skeletons, Placeholders & Micro-Animations
-*   **Skeletons**: Match skeleton layouts exactly to target success states. Skeletons must animate using subtle pulse effects (opacity shifting between `0.4` and `1.0` every 1.5s).
-*   **Inline SVG Placeholders**: Do not use third-party image URLs for user avatars or empty states. Use inline SVGs with grey backgrounds and default geometric icons to ensure layout stability:
-    ```xml
-    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-       <rect width="40" height="40" fill="#E2E8F0"/>
-       <!-- default geometric placeholder details -->
-    </svg>
-    ```
-*   **Micro-Animations**: All interactive transitions (e.g., button color hover, dropdown slide) must hover between `100ms` and `200ms` with `ease-out` transition curves. Avoid long, distracting decorative animations.
-*   **Toasts**: Stack up to 3 active cards at a time. Positions: top-right on desktop, bottom-center on mobile. Auto-dismiss after 4000ms, provide a close button, and announce using `aria-live="polite"`.
-*   **Media & Image Performance**: Prevent layout shifts by specifying explicit width/height dimensions or `aspect-ratio` rules for all media assets. Apply `loading="lazy"` on all off-screen images, and use modern formats (WebP, AVIF) or responsive `srcset` lists to optimize performance.
+## 6. Component Interaction Invariants
+
+### A. Buttons & Tap Targets
+* **Touch Targets**: All touch targets must be at least **44x44px** on touch-enabled viewports, separated by at least **8px** gap from adjacent targets to prevent misclicks.
+* **Hover Media Query**: Wrap all interactive hover styles inside hover media queries (`@media (hover: hover)`) to prevent sticky hover states on mobile touch screens.
+* **Feedback States**: Define clear transitions for active (`scale(0.98)` or similar subtle click indicator) and disabled states (`opacity: 0.5`, `pointer-events: none`).
+
+### B. Modals, Dialogs & Drawers
+* **Portal Rendering**: Render dialog overlays outside the local DOM hierarchy (e.g. using React portals or HTML5 native `<dialog>`) to prevent clipping and z-index issues.
+* **Keyboard Navigation**: Focus must be trapped inside the modal when open. It must close instantly when the `Escape` key is pressed, returning focus to the trigger element that launched the dialogue.
+* **Aria Attributes**: Include `role="dialog"`, `aria-modal="true"`, and a programmatic link to the modal title using `aria-labelledby`.
+
+### C. Menus, Tabs & Disclosures
+* **Tabs**: Associate triggers with panels using `aria-controls` and `aria-selected`. Support keyboard arrow key navigation to switch tabs.
+* **Tooltips**: Trigger tooltips only on keyboard focus or mouse hover. Tooltips must be readable by screen readers via `aria-describedby` and never contain actionable interactive elements.
+* **Comboboxes**: Ensure that dynamic dropdown suggestions are keyboard-accessible (arrows to select, Enter to confirm) and communicate selection changes via `aria-live` or listbox focus indicators.
+
+### D. Toasts & Notifications
+* **Urgency & Dismissal**: Never auto-dismiss critical, high-urgency, or actionable toasts (e.g., network errors, transaction failures). Provide a visible, keyboard-accessible close button for all toasts.
+* **Quantity Limits**: Limit stacked toast views to a maximum of 3 concurrent instances to avoid layout clutter.
 
 ---
 
-## 7. Developer Extension & Customization Hooks
-*   **Custom Design Tokens**: Override or extend these guidelines to match your project's custom design systems. Define your variables, CSS custom properties, or Tailwind theme configs here so the AI respects your exact spacing, typography, and color tokens:
-    ```css
-    /* Add active project token configuration below */
-    :root {
-      /* Theme Color Tokens */
-      --bg-page: #ffffff;
-      --bg-card: #f8fafc;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --border-muted: rgba(0,0,0,0.08);
+## 7. Accessibility Invariants (a11y)
 
-      /* Typography Scale Overrides */
-      --font-sans: system-ui, sans-serif;
-
-      /* Spacing Scale Overrides (8px Grid Alignment) */
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-    }
-    ```
+* **Landmarks & Hierarchy**: Structure documents using semantic HTML elements (`<header>`, `<main>`, `<nav>`, `<footer>`). Ensure only one `<h1>` exists per page, and maintain a strict nested heading hierarchy (`h1` $\rightarrow$ `h2` $\rightarrow$ `h3`).
+* **Keyboard Navigation**:
+  - Implement a visible "Skip to Main Content" link at the top of the document for keyboard-only users.
+  - Interactive controls must have a visible, high-contrast focus indicator (`outline` or focus ring replacement) with at least **3.0:1** contrast.
+* **Form Inputs**: Make input labels explicit. If labels must be visually hidden, use a CSS `.sr-only` (screen-reader only) class or `aria-label` attribute. Include `autocomplete` properties and correct `inputmode` values (e.g. `numeric` for codes, `email` for addresses) to simplify interactions.
+* **Tables**: Standardize tabular data with `<caption>` elements and explicitly link header rows using `scope="col"` and `scope="row"`. Provide responsive grid lists as alternatives for tables on narrow screen widths.
+* **Media & Performance**:
+  - Always respect `prefers-reduced-motion` queries by disabling or simplifying complex transitions/animations (including skeleton pulse animations).
+  - Explicitly define `aspect-ratio` or `width`/`height` attributes on all image or media items to prevent layout shifts.

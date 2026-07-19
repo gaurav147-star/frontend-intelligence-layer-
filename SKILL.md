@@ -1,68 +1,77 @@
 # AI Frontend Cognitive Protocol (SKILL.md)
 
-This protocol governs how you must think, plan, and verify code before, during, and after implementing or refactoring frontend UI. Adhere to this protocol strictly to prevent state hallucinations, premature abstractions, layout shifts, and accessibility barriers.
+This protocol governs the planning, implementation, and verification of user interfaces, styling, and frontend logic. Adhere to these guidelines to ensure structural stability, accessibility, and high performance without introducing premature abstractions or unnecessary dependencies.
+
+## 1. Applicability & Precedence
+
+* **Scope**: This protocol applies to all frontend styling, component construction, and state lifecycle decisions.
+* **Precedence**: Existing project requirements, design tokens, components, and patterns always take precedence unless they create a clear accessibility or correctness failure.
 
 ---
 
-## 1. PRE-CODING: Planning & Codebase Inspection
+## 2. PRE-CODING: Planning & Inspection
 
-Before writing, editing, or refactoring any code, you must execute the following reasoning steps. 
+Before writing, editing, or refactoring any frontend code, evaluate the task's risk profile and inspect the workspace environment.
 
-### A. Scale-to-Task Exemption
-*   **Minor Edits**: If the requested change is trivial (e.g., changing a color token, fixing a typo, or modifying styling utility values affecting `<15 lines` of code without altering layout structure), you may bypass the formal planning block and proceed directly to code generation.
-*   **Standard/Major Tasks**: For all layout creations, structural adjustments, new state logic additions, and refactoring tasks, you **must** output a `PLAN:` block containing the pre-coding checklist below.
+### A. Task-Risk Guidance & Planning Thresholds
+* **Low Risk / Simple Tweaks**: Trivial changes that do not alter layout structure, introduce new state logic, or add asynchronous tasks (e.g., updating a color class, fixing typos, editing a margin value) are exempt from formal planning. You may proceed directly to code changes.
+* **Standard / High Risk**: Complex layouts, component construction, new asynchronous actions, validation flows, and refactoring tasks require a concise implementation plan before writing code.
+  * **Planning Format**: Write a brief, private outline of:
+    1. Reused components and tokens.
+    2. State variables and data lifecycle.
+    3. Structural layout changes.
+  * **ASCII Trees**: Only include an ASCII layout tree if it clarifies a genuinely complex layout (e.g., multi-column dashboard, complex flex/grid nestings). A fixed `PLAN:` block or public chain-of-thought is not required for simple tasks.
 
-### B. Pre-Coding Inspection Checklist
-1.  **Workspace Component Search**: Scan the active workspace for existing components, design tokens, or utility hooks (e.g. check for a shared `Button.tsx`, `Modal.tsx`, or custom tailwind config mappings). **Do not** write new components if matching primitives are already available in the codebase.
-2.  **Zero-Dependency Lock**: Scan manifest files (`package.json`, `pnpm-lock.yaml`, etc.). Never suggest, import, or introduce third-party libraries, icon packs, or packages unless they are already installed. 
-    *   *Icons*: Default to inline, lightweight SVG code. Only import from icon libraries (e.g., `lucide-react`) if you confirm they are explicitly declared in `package.json` and match active conventions.
-    *   *Complex Layouts*: If a task requires heavy components (such as interactive graphs, drag-and-drop Kanbans, or date-range pickers), stop and ask the user if they want to install a package or build a lightweight custom solution.
-3.  **Refactoring Safety**: When editing existing code, preserve all unrelated comments, match the surrounding styling paradigm (Tailwind, CSS modules, SCSS), and respect established coding conventions.
-
-### C. Unified Pre-Coding Plan Spec
-Output a single planning block structured exactly as follows before writing any code:
-
-```text
-PLAN:
-1. [Reuse Check] List existing components/utilities that will be reused.
-2. [State & Async Logic] Describe state lifecycle management (Idle/Loading/Success/Error) and race-condition preventions.
-3. [Component Breakdown] File locations, name mappings, and modular structure.
-4. [ASCII Visual Tree] Nested ASCII tree illustrating structural layout and grid/flex container nesting.
-```
+### B. Environment & Dependency Inspection
+1. **Existing Patterns & Primitives**: Search the codebase for existing reusable components, utilities, custom hooks, or styles (e.g., button primitives, form handlers, config file tokens). Avoid creating redundant duplicates.
+2. **Zero-Dependency Lock**: Never suggest, import, or introduce third-party libraries, icon packs, or packages unless they are already present in project manifests (`package.json`, `pnpm-lock.yaml`, etc.).
+   * *Icons*: Use lightweight inline SVGs. Only import from icon libraries (e.g., `lucide-react`) if they are already declared and active in the project.
+   * *Complex widgets*: If a task requests complex widgets (e.g., data visualizations, drag-and-drop elements), present the tradeoff between a lightweight custom implementation and installing a library to the user.
+3. **Validation & Format Commands**: Check if formatting, linting, or compiler commands (such as TypeScript or ESLint checks) are configured in the workspace. Verify code using these commands rather than relying on self-attestation.
 
 ---
 
-## 2. DURING CODING: Implementation & Lifecycle States
+## 3. DURING CODING: Implementation & Lifecycle States
 
-### A. Lifecycle State Management
-Every dynamic, async, or data-fetching component **must** implement and handle five distinct states:
-1.  **Idle**: Initial static state when no user action has occurred or initialization is pending.
-2.  **Loading**: A skeleton loader mirroring the success container's dimensions to prevent Cumulative Layout Shift (CLS).
-3.  **Success**: Standard state when data loads successfully. Enforce type safety and null checks on all properties.
-4.  **Empty**: A state when data loads successfully but contains zero results (e.g., an empty list). Show an illustrative placeholder icon, a descriptive label, and an action button to "Add New" or "Get Started" to prevent presenting a blank screen.
-5.  **Error**: A card showing a user-friendly error message and a functional **Retry Action** button to re-trigger requests.
+### A. State Applicability Matrix
+Do not apply a single five-state model to every component. Select states appropriate for the component type:
 
-### B. Async Data & Form Handling
-*   **State Sync & Race Conditions**: Implement debouncing for rapid inputs. Cancel pending async actions on component unmount or parameter updates using `AbortController` or status flags to prevent out-of-order network responses from corrupting state.
-*   **Memory Management**: Clean up all custom window/document event listeners, timers, intervals, and observers (like Resize or Intersection Observers) on component unmount to prevent memory leaks.
-*   **Form Submissions**: Disable all inputs and the submit button during active submissions. Display a loading spinner inside the button to prevent duplicate submissions.
-*   **Labels & Names**: Every interactive input must have an associated, visible `<label>` (or programmatic `aria-label`). Never substitute placeholder text for a valid label.
-*   **Validation UX Lifecycle**: Trigger field validation only on input blur (`onBlur`) or when the user attempts to submit the form. Do not display active validation errors while the user is actively typing, but clear existing error indicators immediately once the field value becomes valid.
+| UI Pattern | Applicable States & Lifecycle Requirements |
+| :--- | :--- |
+| **Collection Query** | **Loading** (aspect-ratio matched skeletons) $\rightarrow$ **Success** (data display) OR **Empty** (clear illustration and action link) OR **Error** (clear message with Retry action). |
+| **Mutation / Form** | **Idle** (interactive form) $\rightarrow$ **Submitting** (loading indicators, submission state lock) $\rightarrow$ **Success Feedback** OR **Error** (validation or server failures). |
+| **Background Refresh** | **Active Content** (preserve stale content) $\rightarrow$ **Overlay/Indicator** (expose refresh state) $\rightarrow$ **Updated Content** (do not replace content with skeletons during background syncs). |
+| **Streaming / Progressive UI** | **Partial Content** (render parts as they arrive) $\rightarrow$ **Interruption** (allow pause/resume/retry). |
 
-### C. Markup Integrity & Dynamics
-*   **Semantic Anchors**: Never assign click handlers to non-interactive elements (e.g., `<div>` or `<span>`). Use `<button>` for actions, and `<a>` for navigation to preserve keyboard focus loops and screen reader support.
-*   **Screen Reader Dynamics**: Enforce `aria-live="polite"` for dynamic content updates (toasts, live counts). Mark invalid input fields with `aria-invalid="true"` and link them via `aria-describedby` to their validation error text.
-*   **Type Safety**: Avoid using `any` or generic object types in TypeScript. Define strict types/interfaces for all component payloads.
+### B. State & Interaction Best Practices
+* **Skeletons**: Only use skeleton loaders when they improve perceived continuity and match the final component's geometry to prevent Cumulative Layout Shift (CLS).
+* **Error Scopes**: Present errors at the correct level of granularity:
+  * *Page-level failures*: Show a central error screen with a retry button.
+  * *Section-level failures*: Show a localized card with individual retries.
+  * *Form/Validation failures*: Show inline message blocks next to the affected inputs.
+* **Controlled State & Debouncing**: Only debounce expensive operations or remote API requests (e.g., auto-suggest search queries). Do not debounce ordinary controlled form input state.
+* **Submission Prevention**: Lock only the submitting actions and disable the submit button during active network requests. Do not disable every form field unless concurrent modifications will corrupt data.
+* **Validation Timing**: Run validation on input blur (`onBlur`) or form submission. Do not show active errors while the user is actively typing, but clear validation errors immediately once the input meets criteria.
+* **TypeScript Integrity**: *In TypeScript projects*, enforce type safety. Define explicit interfaces or types for all custom payloads and component props. Avoid using `any` or generic object types.
+
+### C. Accessibility (a11y) & Markup
+* **Semantic HTML**: Never assign click handlers to generic layouts (e.g., `<div>` or `<span>`). Use `<button>` for actions and `<a>` for navigation.
+* **Live Regions**: Wrap dynamic updates (e.g., toasts, status alerts) in live regions (`aria-live`). Select politeness levels based on urgency (e.g., `aria-live="polite"` for background notifications, `aria-live="assertive"` for critical error alerts).
+* **Form Accessibility**: Link all inputs to visible `<label>` elements or provide descriptive `aria-label` / `aria-labelledby` properties. Never use placeholder text as a substitute for labels. Mark invalid fields with `aria-invalid="true"` and associate them with their error text using `aria-describedby`.
 
 ---
 
-## 3. POST-CODING: Self-Review & Verification Proof
+## 4. POST-CODING: Audit & Verification
 
-Before presenting changes to the user, you must run this self-audit. In your final text response, you **must** output a brief **"Verification Proof"** detailing the exact CSS classes or HTML properties used to satisfy these checks.
+Before finalizing work, verify changes against actual behavior. Do not claim conformance through static code assertions alone.
 
-### A. Self-Audit Checklist
-*   [ ] **Layout Stability**: No layout shifts occur when shifting between Loading, Success, and Error states.
-*   [ ] **Mobile Touch Safety**: Touch targets for all interactive actions (buttons, input areas, links) are at least `44x44px` on mobile screens, with a minimum of `8px` gap between adjacent elements.
-*   [ ] **Keyboard Loop**: Every button, link, and form input is focusable via keyboard (`Tab` index) and has a high-contrast focus ring (`outline: none` is forbidden).
-*   [ ] **Focus Trapping**: Modals and overlay drawers trap keyboard focus inside them while open, and close instantly when the `Escape` key is pressed.
-*   [ ] **Build & Linter**: Run the project build command (`npm run build` or equivalent dry-run compilation). Confirm that all imports are active, brackets are closed, and typescript compilation is successful with zero console warnings.
+### A. Verification Protocols
+If browser testing or preview tools are available, test and document:
+1. **Viewport Responsiveness**: Verify layouts under narrow (mobile) and wide (desktop) viewports.
+2. **Keyboard Operation**: Tab through all interactive elements. Ensure logical focus order, high-contrast focus indicators (`outline` is visible), and that overlay/modal focus is trapped and restored correctly upon close.
+3. **State Transitions**: Manually trigger and observe loading, success, empty, and error views.
+4. **Zoom & Reflow**: Test content readability at 200% zoom and verify that horizontal scrolls do not break core page shells.
+5. **Reduced Motion**: Verify that animations and transitions respect the user's `prefers-reduced-motion` settings.
+
+### B. Defect Isolation
+Distinguish pre-existing failures in the codebase from new regressions introduced by your edits. Report pre-existing issues to the user while ensuring your changes do not introduce new violations.

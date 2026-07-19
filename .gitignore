@@ -21,8 +21,6 @@ Thumbs.db
 # Agent workspaces & local configs
 .gemini/
 .planning/
-.agents/
-.cursor/rules/
 .claudemd
 .instructions.md
 walkthrough.md
